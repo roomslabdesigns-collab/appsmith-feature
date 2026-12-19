@@ -8,10 +8,13 @@ import JsEditor from "./components/JsEditor";
 import PropertiesPanel from "./components/PropertiesPanel";
 import BottomBar from "./components/BottomBar";
 import InertToast from "./components/InertToast";
+import { readDeepLink } from "./lib/deepLink";
+
+const initial = readDeepLink();
 
 export default function App() {
-  const [tab, setTab] = useState<LeftTab>("ui");
-  const [queryOpen, setQueryOpen] = useState(false);
+  const [tab, setTab] = useState<LeftTab>(initial.tab);
+  const [queryOpen, setQueryOpen] = useState(initial.tab === "queries");
   const [tableSelected, setTableSelected] = useState(true);
   // Bumping this remounts the editor body, clearing all local state (JS prompt, canvas size…).
   const [resetKey, setResetKey] = useState(0);
@@ -49,7 +52,12 @@ export default function App() {
         <IconRail />
         <LeftPanel tab={tab} onTabChange={changeTab} queryOpen={queryOpen} onOpenQuery={openQuery} />
         {/* Kept mounted so a generated suggestion survives switching tabs. */}
-        <JsEditor visible={tab === "js"} />
+        <JsEditor
+          visible={tab === "js"}
+          // Only the first load follows the URL; Reset demo starts clean.
+          initialExample={resetKey === 0 ? initial.example : undefined}
+          autoRun={resetKey === 0 && initial.run}
+        />
         {tab === "js" ? null : showQuery ? (
           <QueryEditor onClose={() => setQueryOpen(false)} onGoToTable={goToTable} />
         ) : (

@@ -10,21 +10,28 @@ type Phase =
   | { name: "writing"; example: AiExample }
   | { name: "ready"; example: AiExample; code: string; editing: boolean; ran: boolean };
 
-export default function JsEditor({ visible }: { visible: boolean }) {
+type Props = { visible: boolean; initialExample?: AiExample; autoRun?: boolean };
+
+export default function JsEditor({ visible, initialExample, autoRun = false }: Props) {
   const [text, setText] = useState("");
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
   const timer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const start = (example: AiExample) => {
+  const start = (example: AiExample, run = false) => {
     window.clearTimeout(timer.current);
     setText(example.prompt);
     setPhase({ name: "writing", example });
     timer.current = window.setTimeout(() => {
-      setPhase({ name: "ready", example, code: example.code, editing: false, ran: false });
+      setPhase({ name: "ready", example, code: example.code, editing: false, ran: run });
     }, WRITING_DELAY_MS);
   };
+
+  // Deep link (?example=…&run=1): pick the chip on first load.
+  useEffect(() => {
+    if (initialExample) start(initialExample, autoRun);
+    return () => window.clearTimeout(timer.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const submit = () => {
     if (!text.trim()) return;
