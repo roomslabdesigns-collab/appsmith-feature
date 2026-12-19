@@ -37,11 +37,15 @@ week" into a `filter()` with date maths is a different skill.
 This concept adds a box at the top of the JS tab: **"Describe what you want in
 plain English"**. You describe the logic, and the editor:
 
-1. shows a short **"Writing code…"** state,
-2. returns a card with **syntax-highlighted code**, a **one-line explanation**
-   in plain words, and
-3. lets you **Test run** it against the real table data, **Edit** it, or
-   **Discard** it.
+1. shows a short **"Writing code…"** state in the code editor,
+2. puts the **syntax-highlighted code** in the editor, with a suggestion bar
+   giving a **one-line explanation** in plain words, and
+3. lets you **Test run** it against the real table data (the result opens in
+   the editor's **Response** panel), **Edit** it, or **Discard** it.
+
+Everything else in the JS tab follows the editor's own layout: the function
+picker and Run button, the line-number gutter, and the Response / Logs /
+Linter / State panel.
 
 The prototype fakes step 1–2 with three hard-coded examples, so the flow can be
 shown and tested without any AI service.
@@ -67,14 +71,16 @@ note with a **Show on canvas** link, and a fake response
 
 ![getOrders query](docs/screenshots/02-query-getOrders.png)
 
-### 3. JS tab — the plain-English box
-The prompt box with three example chips.
+### 3. JS tab — the plain-English box above the JS editor
+The prompt box with three example chips sits above the standard JS object
+editor: `ƒx myFun1` picker, **Run**, the starter `JSObject1` code with fold
+arrows and ▶ run markers, and the Response / Logs / Linter / State panel.
 
 ![JS tab prompt](docs/screenshots/03-js-prompt.png)
 
 ### 4. "Writing code…"
-Shown for 1.5 seconds after a chip is chosen. The input and chips are locked
-while it runs.
+Shown in the code area for 1.5 seconds after a chip is chosen. The input, chips
+and Run are locked while it runs.
 
 ![Writing code state](docs/screenshots/04-js-writing.png)
 
@@ -97,7 +103,7 @@ while it runs.
 - **Top bar:** placeholder logo, `Pages / Page1`, the app name **Orders
   Dashboard**, search, Preview, **Share**, **Deploy**, and a **Reset demo** button.
 - **Left:** an icon strip (Editor, Data, Packages, Settings) and a panel with
-  **UI / Queries / JS** tabs.
+  **Queries / JS / UI** tabs.
 - **Centre:** the canvas (or the query / JS editor when those tabs are open).
 - **Right:** the **Properties** panel.
 - **Bottom bar:** environment (Production), Connect Git, Debug, Help, and the
@@ -123,18 +129,32 @@ while it runs.
 - SQL with line numbers and highlighting.
 - Binding note linking back to `Table1`, and a response preview.
 
+### JS tab — JS object editor
+- Left list: **Search** box, **+** (new JS object) and `JSObject1` with its
+  yellow JS badge.
+- Editor tab strip: `JSObject1 ×`, **+**, and a maximise icon.
+- Toolbar: **ƒx function picker** (`myFun1`, `myFun2`), orange **Run**,
+  settings and ⋮.
+- Code area: the starter `JSObject1` code with a line-number gutter, fold
+  arrows and ▶ markers on each function.
+- Bottom panel: **Response / Logs / Linter / State**, collapsible with the
+  chevron. Running `myFun1` on the starter code shows `undefined`; each run is
+  added to Logs.
+
 ### JS tab — plain-English helper
-- Text box + **Generate**, and three clickable example chips.
+- A box above the editor: text box + **Generate**, and three clickable example
+  chips.
 - Typing an example's exact text and pressing Enter also works (case and
   punctuation are ignored). Anything else shows a note that this concept only
   knows the three examples.
-- **Writing code…** for 1.5 s, then a card with:
-  - the generated function as an Appsmith-style JS object, syntax-highlighted
-    with line numbers,
-  - a one-line explanation,
-  - **Test run** — shows the result under the card and scrolls it into view,
-  - **Edit** — turns the code into an editable text area (**Done** to finish),
-  - **Discard** — clears everything back to the start.
+- **Writing code…** for 1.5 s in the code area, then:
+  - the generated function appears in the editor, syntax-highlighted, and the
+    function picker switches to it,
+  - a suggestion bar shows the one-line explanation and three buttons:
+  - **Test run** — opens the **Response** panel with the result (the toolbar
+    **Run** does the same),
+  - **Edit** — makes the code editable in place (**Done** to finish),
+  - **Discard** — goes back to the starter code.
 - The suggestion is kept when you switch tabs and come back.
 
 ### Reset demo
@@ -218,8 +238,8 @@ src/
 │  ├─ TableWidget.tsx    Table1
 │  ├─ PropertiesPanel.tsx  canvas size, or Table1 properties
 │  ├─ QueryEditor.tsx    getOrders view
-│  ├─ JsEditor.tsx       plain-English box, writing state, result card
-│  ├─ JsCodeBlock.tsx    JS syntax highlighting
+│  ├─ JsEditor.tsx       JS object editor + plain-English helper + Response panel
+│  ├─ JsCodeBlock.tsx    JS highlighting, gutter with fold and run markers
 │  ├─ SqlBlock.tsx       SQL syntax highlighting
 │  ├─ InertToast.tsx     "isn't part of this concept yet" note
 │  └─ BottomBar.tsx      environment, Git, Debug, Help, credit line
@@ -251,8 +271,8 @@ This is a concept, not a working editor:
 - **Test run** shows the stored result. Edited code is not executed (a note
   says so).
 - The red highlight appears in the test-run preview only, not on Table1.
-- Share, Deploy, Preview, the Pages menu, query Run, Debug and Help show a
-  "not part of this concept yet" note.
+- Share, Deploy, Preview, the Pages menu, query Run, Debug, Help, new JS
+  object, function settings and ⋮ show a "not part of this concept yet" note.
 - No real datasource, query execution or AI.
 
 ---

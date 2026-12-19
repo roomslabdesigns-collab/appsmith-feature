@@ -6,10 +6,11 @@ import WidgetGlyph from "./WidgetGlyph";
 
 export type LeftTab = "ui" | "queries" | "js";
 
+// Same order as the editor: Queries | JS | UI
 const tabs: { id: LeftTab; label: string; icon: ReactNode }[] = [
-  { id: "ui", label: "UI", icon: <LayoutGrid size={13} /> },
   { id: "queries", label: "Queries", icon: <Database size={13} /> },
   { id: "js", label: "JS", icon: <Braces size={13} /> },
+  { id: "ui", label: "UI", icon: <LayoutGrid size={13} /> },
 ];
 
 type Props = {
@@ -113,14 +114,21 @@ function QueryList({ active, onOpen }: { active: boolean; onOpen: () => void }) 
 function JsList() {
   return (
     <div className="p-2">
-      <div className="flex items-center justify-between px-1 pb-2">
-        <span className="text-muted">JS objects</span>
-        <button data-inert="New JS object" className="flex items-center gap-1 rounded border border-line px-1.5 py-0.5 text-xs hover:bg-canvas">
-          <Plus size={12} /> New
+      <div className="mb-2 flex gap-2">
+        <div data-inert="Search" className="flex h-7 flex-1 cursor-text items-center gap-2 rounded border border-line px-2 text-muted">
+          <Search size={13} />
+          <span>Search</span>
+        </div>
+        <button
+          data-inert="New JS object"
+          title="New JS object"
+          className="flex h-7 w-7 items-center justify-center rounded border border-line text-ink hover:bg-canvas"
+        >
+          <Plus size={14} />
         </button>
       </div>
-      <div className="flex w-full items-center gap-2 rounded bg-orange-50 px-2 py-1.5">
-        <span className="flex h-5 w-5 items-center justify-center rounded bg-yellow-50 text-[9px] font-bold text-yellow-700">
+      <div className="flex w-full items-center gap-2 rounded bg-gray-100 px-2 py-1.5">
+        <span className="flex h-4 w-4 items-end justify-end rounded-[2px] bg-yellow-300 pr-[1px] text-[8px] leading-none font-bold text-black">
           JS
         </span>
         <span className="flex-1">JSObject1</span>
