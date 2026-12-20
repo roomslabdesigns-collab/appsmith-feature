@@ -1,21 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Loader2,
-  Maximize2,
-  MoreVertical,
-  Pencil,
-  Play,
-  Plus,
-  Settings,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronUp, Maximize2, MoreVertical, Plus, Settings, X } from "lucide-react";
 import { aiExamples, matchExample, WRITING_DELAY_MS, type AiExample, type AiResult } from "../data/aiExamples";
+import { AiPromptBox, SuggestionBar, UNKNOWN_PROMPT_NOTICE, WritingSkeleton } from "./AiPrompt";
 import { formatDate, formatInr } from "../lib/format";
 import { statusStyle } from "../lib/status";
 import JsCodeBlock, { Gutter, LINE_H } from "./JsCodeBlock";
@@ -91,11 +77,7 @@ export default function JsEditor({ visible, initialExample, autoRun = false }: P
     if (!text.trim()) return;
     const ex = matchExample(text);
     if (ex) start(ex);
-    else
-      setPhase({
-        name: "idle",
-        notice: "This concept only knows the three examples below. Pick one to see how it works.",
-      });
+    else setPhase({ name: "idle", notice: UNKNOWN_PROMPT_NOTICE });
   };
 
   const discard = () => {
@@ -143,50 +125,18 @@ export default function JsEditor({ visible, initialExample, autoRun = false }: P
       </div>
 
       {/* Plain-English helper */}
-      <section className="shrink-0 border-b border-line bg-orange-50/40 px-4 py-3">
-        <label htmlFor="ai-prompt" className="mb-2 flex items-center gap-2 font-medium">
-          <Sparkles size={15} className="text-accent" />
-          Describe what you want in plain English
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="ai-prompt"
-            value={text}
-            disabled={busy}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder="e.g. Count orders by status"
-            className="h-8 flex-1 rounded border border-line bg-white px-3 outline-none focus:border-accent focus:ring-1 focus:ring-accent disabled:bg-canvas"
-          />
-          <button
-            onClick={submit}
-            disabled={busy || !text.trim()}
-            className="flex h-8 items-center gap-1.5 rounded bg-accent px-3 text-white hover:bg-accent-hover disabled:opacity-50"
-          >
-            <Sparkles size={13} /> Generate
-          </button>
-        </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {aiExamples.map((ex) => {
-            const chosen = phase.name !== "idle" && phase.example.id === ex.id;
-            return (
-              <button
-                key={ex.id}
-                disabled={busy}
-                onClick={() => start(ex)}
-                className={`rounded-full border px-3 py-0.5 text-[12px] transition-colors disabled:opacity-60 ${
-                  chosen
-                    ? "border-accent bg-orange-50 text-accent"
-                    : "border-line bg-white text-ink hover:border-accent hover:text-accent"
-                }`}
-              >
-                {ex.prompt}
-              </button>
-            );
-          })}
-        </div>
-        {phase.name === "idle" && phase.notice && <p className="mt-2 text-xs text-amber-700">{phase.notice}</p>}
-      </section>
+      <AiPromptBox
+        id="ai-prompt"
+        examples={aiExamples}
+        text={text}
+        onTextChange={setText}
+        onSubmit={submit}
+        onPick={(id) => start(aiExamples.find((e) => e.id === id)!)}
+        busy={busy}
+        chosenId={phase.name !== "idle" ? phase.example.id : undefined}
+        notice={phase.name === "idle" ? phase.notice : undefined}
+        placeholder="e.g. Count orders by status"
+      />
 
       {/* Toolbar: function picker, Run, settings, more */}
       <div className="flex h-11 shrink-0 items-center justify-end gap-2 border-b border-line px-3">
@@ -221,34 +171,24 @@ export default function JsEditor({ visible, initialExample, autoRun = false }: P
 
       {/* Suggestion bar */}
       {phase.name === "ready" && (
-        <div className="flex shrink-0 items-center gap-3 border-b border-orange-200 bg-orange-50 px-4 py-2">
-          <Sparkles size={15} className="shrink-0 text-accent" />
-          <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-medium">
+        <SuggestionBar
+          title={
+            <>
               Suggested code · <span className="font-mono">JSObject1.{phase.example.functionName}</span>
-            </div>
-            <p className="text-ink">{phase.example.explanation}</p>
-          </div>
-          <button onClick={testRun} className="flex h-7 shrink-0 items-center gap-1.5 rounded bg-accent px-3 text-white hover:bg-accent-hover">
-            <Play size={12} /> Test run
-          </button>
-          <button
-            onClick={() => setPhase({ ...phase, editing: !phase.editing })}
-            className="flex h-7 shrink-0 items-center gap-1.5 rounded border border-line bg-white px-3 hover:bg-canvas"
-          >
-            {phase.editing ? <Check size={12} /> : <Pencil size={12} />}
-            {phase.editing ? "Done" : "Edit"}
-          </button>
-          <button onClick={discard} className="flex h-7 shrink-0 items-center gap-1.5 rounded border border-line bg-white px-3 text-red-600 hover:bg-red-50">
-            <Trash2 size={12} /> Discard
-          </button>
-        </div>
+            </>
+          }
+          explanation={phase.example.explanation}
+          editing={phase.editing}
+          onTestRun={testRun}
+          onToggleEdit={() => setPhase({ ...phase, editing: !phase.editing })}
+          onDiscard={discard}
+        />
       )}
 
       {/* Code area */}
       <div className="min-h-0 flex-1 overflow-auto">
         {phase.name === "writing" ? (
-          <WritingState />
+          <WritingSkeleton />
         ) : phase.name === "ready" && phase.editing ? (
           <div className="flex min-h-full bg-white">
             <Gutter lines={phase.code.split("\n")} />
@@ -320,25 +260,6 @@ function JsBadge() {
     <span className="flex h-4 w-4 items-end justify-end rounded-[2px] bg-yellow-300 pr-[1px] text-[8px] leading-none font-bold text-black">
       JS
     </span>
-  );
-}
-
-function WritingState() {
-  return (
-    <div className="flex min-h-full" aria-live="polite">
-      <div className="w-16 bg-canvas" />
-      <div className="flex-1 px-4 py-3">
-        <div className="mb-3 flex items-center gap-2 text-muted">
-          <Loader2 size={15} className="animate-spin text-accent" />
-          Writing code…
-        </div>
-        <div className="space-y-2.5">
-          {[45, 70, 60, 85, 55, 40].map((w, i) => (
-            <div key={i} className="h-3 animate-pulse rounded bg-canvas" style={{ width: `${w}%` }} />
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
 

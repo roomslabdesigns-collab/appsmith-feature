@@ -106,9 +106,11 @@ export const aiExamples: AiExample[] = [
 
 export const WRITING_DELAY_MS = 1500;
 
-/** Match free text to one of the examples (case/space-insensitive). */
-export function matchExample(text: string): AiExample | undefined {
+/** Match free text to one of a list of examples (case/space/punctuation-insensitive). */
+export function matchPrompt<T extends { prompt: string }>(list: T[], text: string): T | undefined {
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9₹]+/g, " ").trim();
   const t = norm(text);
-  return aiExamples.find((e) => norm(e.prompt) === t);
+  return list.find((e) => norm(e.prompt) === t);
 }
+
+export const matchExample = (text: string) => matchPrompt(aiExamples, text);

@@ -51,16 +51,21 @@ export default function App() {
       <div key={resetKey} className="flex min-h-0 flex-1">
         <IconRail />
         <LeftPanel tab={tab} onTabChange={changeTab} queryOpen={queryOpen} onOpenQuery={openQuery} />
-        {/* Kept mounted so a generated suggestion survives switching tabs. */}
+        {/* Both editors stay mounted so a generated suggestion survives switching tabs.
+            Only the first load follows the URL; Reset demo starts clean. */}
         <JsEditor
           visible={tab === "js"}
-          // Only the first load follows the URL; Reset demo starts clean.
           initialExample={resetKey === 0 ? initial.example : undefined}
           autoRun={resetKey === 0 && initial.run}
         />
-        {tab === "js" ? null : showQuery ? (
-          <QueryEditor onClose={() => setQueryOpen(false)} onGoToTable={goToTable} />
-        ) : (
+        <QueryEditor
+          visible={showQuery}
+          onClose={() => setQueryOpen(false)}
+          onGoToTable={goToTable}
+          initialExample={resetKey === 0 ? initial.sqlExample : undefined}
+          autoRun={resetKey === 0 && initial.run}
+        />
+        {tab === "js" || showQuery ? null : (
           <>
             <Canvas tableSelected={tableSelected} onSelectTable={setTableSelected} />
             <PropertiesPanel tableSelected={tableSelected} onOpenQuery={openQuery} />

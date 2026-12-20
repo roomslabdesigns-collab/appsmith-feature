@@ -52,8 +52,12 @@ Everything else in the JS tab follows the editor's own layout: the function
 picker and Run button, the line-number gutter, and the Response / Logs /
 Linter / State panel.
 
-The prototype fakes step 1–2 with three hard-coded examples, so the flow can be
-shown and tested without any AI service.
+The **Queries tab** has the same box for SQL: describe what you want from
+`orders_db`, and it writes the query, explains it in one line, and lets you test
+run, edit or discard it before anything is saved.
+
+The prototype fakes the writing step with three hard-coded examples per tab, so
+the flow can be shown and tested without any AI service.
 
 ---
 
@@ -70,9 +74,9 @@ The orange name tag and the Properties panel both show the binding
 ![Editor with Table1 selected](docs/screenshots/01-editor-table.png)
 
 ### 2. Queries tab — `getOrders`
-A fake PostgreSQL query with highlighting, a **"Used by Table1 → Table data"**
-note with a **Show on canvas** link, and a fake response
-(20 records · 84 ms) previewing the first rows.
+The plain-English box for SQL, then a fake PostgreSQL query with highlighting, a
+**"Used by Table1 → Table data"** note with a **Show on canvas** link, and a fake
+response (20 records · 84 ms) previewing the first rows.
 
 ![getOrders query](docs/screenshots/02-query-getOrders.png)
 
@@ -97,6 +101,15 @@ and Run are locked while it runs.
 
 ### 7. Result — highlight late orders in red
 ![Late orders result](docs/screenshots/07-js-late-orders.png)
+
+### 8. Queries — total sales by status
+The suggested SQL replaces the query (marked *suggested · not saved*), and Test
+run shows its response. Table1 keeps using the saved query.
+
+![SQL total sales by status](docs/screenshots/08-sql-sales-by-status.png)
+
+### 9. Queries — orders above ₹10,000 from last week
+![SQL big orders last week](docs/screenshots/09-sql-big-last-week.png)
 
 ---
 
@@ -133,6 +146,18 @@ and Run are locked while it runs.
   and a Run button.
 - SQL with line numbers and highlighting.
 - Binding note linking back to `Table1`, and a response preview.
+
+### Queries tab — plain-English helper
+- The same box as the JS tab, with three SQL example chips (see
+  [the examples](#the-three-examples)). An exact typed match + Enter works too.
+- **Writing SQL…** for 1.5 s, then the suggested query replaces the SQL, marked
+  *suggested · not saved*, with the explanation and **Test run / Edit / Discard**.
+- **Test run** (or the header **Run**) shows the query's response under it.
+- **Edit** makes the SQL editable in place; **Discard** brings back the saved
+  `getOrders` query and its response.
+- Table1 stays bound to the saved query; the note says so while a suggestion is
+  open.
+- The suggestion is kept when you switch tabs and come back.
 
 ### JS tab — JS object editor
 - Left list: **Search** box, **+** (new JS object) and `JSObject1` with its
@@ -177,11 +202,21 @@ yet."* so a click never feels broken.
 
 "Today" in the prototype is **19 Dec 2026**. All results match the 20 demo orders.
 
+### JS tab
+
 | Example | Generated function | How it's read | Result |
 |---|---|---|---|
 | Show only orders above ₹10,000 from last week | `bigOrdersLastWeek()` — `filter` on amount and date | "Last week" = the 7 days before today (12–18 Dec) | **4 orders**: ORD-1002, ORD-1004, ORD-1008, ORD-1013 |
 | Count orders by status | `countByStatus()` — `reduce` into a count per status | — | Bar chart: Delivered 8, Shipped 4, Processing 3, Pending 3, Cancelled 2 |
 | Highlight late orders in red | `isLate()` + `rowColor()` for the table's row background | "Late" = not delivered or cancelled, and placed more than 5 days ago | **5 rows** in red: ORD-1012, 1013, 1017, 1018, 1020 |
+
+### Queries tab
+
+| Example | Generated SQL | How it's read | Result |
+|---|---|---|---|
+| Orders above ₹10,000 from last week | `WHERE amount_inr > 10000 AND order_date >= CURRENT_DATE - INTERVAL '7 days'` | "Last week" = the 7 days before today (12–18 Dec) | **4 records**: ORD-1002, 1004, 1008, 1013 |
+| Total sales by status | `GROUP BY status` with `COUNT(*)` and `SUM(amount_inr)` | Biggest total first | Processing 3 · ₹64,899 — Shipped 4 · ₹53,575 — Delivered 8 · ₹28,665 — Cancelled 2 · ₹13,199 — Pending 3 · ₹12,350 |
+| Top 5 customers by order value | `GROUP BY customer`, `SUM(amount_inr)`, `LIMIT 5` | Cancelled orders left out | Harsh Patel ₹31,500, Vikram Singh ₹23,400, Divya Pillai ₹18,250, Rohan Gupta ₹15,600, Rahul Verma ₹12,850 |
 
 ---
 
@@ -224,6 +259,9 @@ Useful for demos and screenshots. Add these to the URL:
 | `/?tab=js&example=big-last-week` | Picks the ₹10,000 example |
 | `/?tab=js&example=count-by-status` | Picks the count example |
 | `/?tab=js&example=late-red` | Picks the late-orders example |
+| `/?tab=queries&example=sql-big-last-week` | Picks the SQL ₹10,000 example |
+| `/?tab=queries&example=sql-sales-by-status` | Picks the SQL sales-by-status example |
+| `/?tab=queries&example=sql-top-customers` | Picks the SQL top-customers example |
 | add `&run=1` | Also clicks **Test run** |
 
 Example: `http://localhost:5180/?tab=js&example=late-red&run=1`, or live:
@@ -240,7 +278,8 @@ src/
 ├─ data/                 ← all hard-coded content
 │  ├─ app.ts             app name, footer note, widget library list
 │  ├─ orders.ts          20 demo orders, getOrders query, Table1 binding
-│  └─ aiExamples.ts      the 3 examples: prompt, code, explanation, result
+│  ├─ aiExamples.ts      the 3 JS examples: prompt, code, explanation, result
+│  └─ sqlExamples.ts     the 3 SQL examples: prompt, SQL, explanation, result
 ├─ components/
 │  ├─ TopBar.tsx         logo, breadcrumb, Reset demo, Share, Deploy
 │  ├─ IconRail.tsx       left icon strip
@@ -248,10 +287,11 @@ src/
 │  ├─ Canvas.tsx         canvas area
 │  ├─ TableWidget.tsx    Table1
 │  ├─ PropertiesPanel.tsx  canvas size, or Table1 properties
-│  ├─ QueryEditor.tsx    getOrders view
+│  ├─ QueryEditor.tsx    getOrders view + plain-English SQL helper
 │  ├─ JsEditor.tsx       JS object editor + plain-English helper + Response panel
+│  ├─ AiPrompt.tsx       shared prompt box, suggestion bar, writing skeleton
 │  ├─ JsCodeBlock.tsx    JS highlighting, gutter with fold and run markers
-│  ├─ SqlBlock.tsx       SQL syntax highlighting
+│  ├─ SqlBlock.tsx       SQL highlighting and the SQL edit area
 │  ├─ InertToast.tsx     "isn't part of this concept yet" note
 │  └─ BottomBar.tsx      environment, Git, Debug, Help, credit line
 ├─ lib/                  formatting (₹, dates), status colours, link params
@@ -267,8 +307,10 @@ docs/screenshots/        images used in this README
 - **Orders:** edit the `orders` array in [`src/data/orders.ts`](src/data/orders.ts).
 - **The SQL text:** `getOrdersQuery.sql` in the same file.
 - **Examples:** each entry in [`src/data/aiExamples.ts`](src/data/aiExamples.ts)
-  has `prompt`, `code`, `explanation` and `result`. Results are hard-coded, so
-  update them if you change the orders.
+  (JS) has `prompt`, `code`, `explanation` and `result`; each entry in
+  [`src/data/sqlExamples.ts`](src/data/sqlExamples.ts) (SQL) has `prompt`,
+  `sql`, `explanation` and `result`. Results are hard-coded, so update them if
+  you change the orders.
 - **"Writing code…" duration:** `WRITING_DELAY_MS` (1500 ms) in the same file.
 - **App name and credit line:** [`src/data/app.ts`](src/data/app.ts).
 
