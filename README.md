@@ -6,6 +6,11 @@ editor's JS tab.
 
 > Concept by Thamada Ashish · not affiliated with Appsmith
 
+### ▶ Try it live: **https://roomslabdesigns-collab.github.io/appsmith-feature/**
+
+Best on a desktop browser, 1280 px wide or more. Straight to the JS tab:
+[`?tab=js`](https://roomslabdesigns-collab.github.io/appsmith-feature/?tab=js)
+
 **No backend and no real AI.** Every piece of data, the `getOrders` query and all
 "generated" code are hard-coded in [`src/data/`](src/data). Nothing is sent anywhere.
 
@@ -201,6 +206,11 @@ npm run build     # type-check and build to dist/
 npm run preview   # serve the built version
 ```
 
+### Deployment
+Every push to `main` builds the site and publishes it to GitHub Pages through
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The production
+build uses the base path `/appsmith-feature/` (set in `vite.config.ts`).
+
 ---
 
 ## Open a specific state with a link
@@ -216,7 +226,8 @@ Useful for demos and screenshots. Add these to the URL:
 | `/?tab=js&example=late-red` | Picks the late-orders example |
 | add `&run=1` | Also clicks **Test run** |
 
-Example: `http://localhost:5180/?tab=js&example=late-red&run=1`
+Example: `http://localhost:5180/?tab=js&example=late-red&run=1`, or live:
+[late orders, already run](https://roomslabdesigns-collab.github.io/appsmith-feature/?tab=js&example=late-red&run=1)
 
 Reset demo ignores the link and always starts clean.
 
